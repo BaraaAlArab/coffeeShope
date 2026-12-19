@@ -1,69 +1,73 @@
-# Coffee Shope — Console App + MVC Web App
+# Coffee Shope — MVC Web App + POS System
 
-This repository started as a simple C# console application demonstrating collections (`List<T>` and `ArrayList`). It now also contains an **ASP.NET Core MVC** web application that mirrors the same features with controllers, views and in-memory services.
+This repository contains two ASP.NET Core MVC web applications in a single solution (`CoffeeShope.sln`):
 
-## Projects
+| Project | Description |
+| --- | --- |
+| `CoffeeShope.Pos` | **Point of Sale (POS)** web app — product menu, cart, quantities, checkout, payment, receipts, order history and product management. This replaces the original command-line (CMD) application. |
+| `CoffeeShope.Mvc` | The original MVC management app (dashboard, orders, coffee shop, item collection, ArrayList demo), kept as-is. |
 
-| Project | Type | Target | Description |
-| --- | --- | --- | --- |
-| `Array` | Console app (`.NET Framework 4.7.2`) | `Array.exe` | Original menu-driven console application. |
-| `CoffeeShope.Mvc` | ASP.NET Core MVC (`.NET 11`) | Web app | Browser-based version with Models, Views, Controllers and Services. |
+> The original C# console project (`Array`) was removed since the POS system replaces the CMD workflow. It remains available in git history.
 
-## Console Application (`Array`)
+## POS System (`CoffeeShope.Pos`)
 
-`Program.cs` shows a main menu that runs every part of the project:
-
-1. **Order Management** — a sub-menu using `OrderManager` (`namespace OrderSystem`): add, remove (case-insensitive, whitespace trimmed) and view orders stored in a `List<string>`.
-2. **Coffee Shop** — `CoffeeShope` class: add coffee types to a `List<string>` and display them.
-3. **Item Collection** — `ItemCollection` class: add values to a non-generic `ArrayList`; input is stored as `int`, `double`, `bool`, `null` (empty input) or `string`.
-4. **ArrayList Operations Demo** — `ArrayListOperations.Run()` exercises `AddRange`, `InsertRange`, `Insert`, indexing/casting, `Remove`, `RemoveAt` and `RemoveRange`.
-5. **Exit**.
-
-### Build and run (console)
-
-```powershell
-# Using Visual Studio / MSBuild
-msbuild Array.sln /p:Configuration=Debug
-.\Array\bin\Debug\Array.exe
-```
-
-Or open `Array.sln` in Visual Studio 2022/2026 and press F5 on the `Array` project.
-
-## MVC Web Application (`CoffeeShope.Mvc`)
-
-The web app is an ASP.NET Core MVC project in `CoffeeShope.Mvc\`:
-
-```
-CoffeeShope.Mvc/
-  Controllers/
-    HomeController.cs             – dashboard with counts
-    OrdersController.cs           – list / add / remove orders
-    CoffeeShopController.cs       – list / add / remove coffee types
-    ItemCollectionController.cs   – list / add / remove mixed-type items
-    ArrayListDemoController.cs    – displays the ArrayList demo results
-  Models/
-    Order.cs, CoffeeType.cs, CollectionItem.cs
-  ViewModels/
-    HomeViewModel.cs, OrdersViewModel.cs, CoffeeShopViewModel.cs,
-    ItemCollectionViewModel.cs, ArrayListDemoViewModel.cs
-  Services/
-    OrderService.cs               – in-memory order store (singleton)
-    CoffeeShopService.cs          – in-memory coffee list (singleton)
-    ItemCollectionService.cs      – type inference + in-memory item store (singleton)
-    ArrayListDemoService.cs       – runs the ArrayList operations and formats them
-  Views/
-    Home/, Orders/, CoffeeShop/, ItemCollection/, ArrayListDemo/, Shared/
-```
+ASP.NET Core MVC, `.NET 11`, in-memory data.
 
 ### Features
 
-- **Home** — dashboard showing live counts of orders, coffee types and items.
+- **Register** — product grid grouped by category (filter pills), showing names and prices. Tap a product card to add it to the current order.
+- **Cart panel** — line items with unit price, quantity `+` / `−` buttons, remove (`×`), item count, running total, **Clear Cart** and **Checkout**.
+- **Checkout** — order summary and payment:
+  - **Cash** — enter cash received; server validates it covers the total and calculates change. Live change preview in the browser.
+  - **Card** — no cash entry required.
+- **Receipt** — itemized printable receipt with order number, date, payment method, amount paid and change.
+- **Order History** — all completed sales with today's order count, today's sales, all-time sales, and links to each receipt.
+- **Products** — manage the catalog: add products (name, category, price) and remove products (removing also removes them from the current cart).
+- **Seeded catalog** — Hot Coffee (Espresso, Latte, Cappuccino, Turkish Coffee, Arabic Coffee, Mocha, Americano), Cold Coffee (Iced Coffee, Iced Latte, Iced Mocha), Bakery (Croissant, Muffin, Cheesecake), Drinks (Water, Orange Juice).
+
+Data (products, cart, orders) is stored in memory per application run and resets when the app restarts.
+
+### Structure
+
+```
+CoffeeShope.Pos/
+  Controllers/
+    PosController.cs              – register, add/increase/decrease/remove cart items, clear, checkout
+    OrdersController.cs           – order history and receipt
+    ProductsController.cs         – product management
+    HomeController.cs             – error page
+  Models/
+    Product.cs, Cart.cs, CartItem.cs, Order.cs
+  ViewModels/
+    PosViewModel.cs, CheckoutViewModel.cs, OrderHistoryViewModel.cs, ProductsViewModel.cs
+  Services/
+    ProductService.cs             – in-memory catalog (singleton)
+    CartService.cs                – current sale/cart (singleton)
+    OrderService.cs               – completed orders (singleton)
+  Helpers/
+    Money.cs                      – currency formatting
+  Views/
+    Pos/ (Index, Checkout), Orders/ (Index, Receipt), Products/ (Index), Shared/
+  wwwroot/css/site.css            – POS styling + print rules
+```
+
+### Run the POS app
+
+```powershell
+dotnet run --project CoffeeShope.Pos\CoffeeShope.Pos.csproj
+```
+
+Then open `http://localhost:5200` (or the HTTPS profile `https://localhost:7240`). In Visual Studio, set `CoffeeShope.Pos` as the startup project and press F5.
+
+## Management MVC App (`CoffeeShope.Mvc`)
+
+Kept as-is from the previous version:
+
+- **Home** — dashboard with live counts of orders, coffee types and items.
 - **Orders** — add an order (required, max 100 chars), remove it, and view all orders with timestamps.
 - **Coffee Shop** — add and remove coffee types and display the list.
 - **Item Collection** — enter any value; it is classified as `int`, `double`, `bool`, `null` (empty input) or `string` and shown with a type badge.
-- **ArrayList Demo** — the same `ArrayList` operations as the console app, rendered on a page.
-
-Data is stored in memory per application run (singleton services), so it resets when the app restarts.
+- **ArrayList Demo** — the `ArrayList` operations demo (AddRange, InsertRange, Insert, Remove, RemoveAt, RemoveRange) rendered on a page.
 
 ### Run the MVC app
 
@@ -71,21 +75,28 @@ Data is stored in memory per application run (singleton services), so it resets 
 dotnet run --project CoffeeShope.Mvc\CoffeeShope.Mvc.csproj
 ```
 
-Then open the URL printed in the console (default `http://localhost:5101`, or the HTTPS profile `https://localhost:7239`). You can also set the `CoffeeShope.Mvc` project as the startup project in Visual Studio and press F5.
+Then open `http://localhost:5101` (or `https://localhost:7239`).
 
-> Building the whole solution with `dotnet build Array.sln` may not work because the console project uses the legacy .NET Framework project format; use MSBuild/Visual Studio for `Array.sln`, or build/run the web project directly with `dotnet build` / `dotnet run`.
+## Solution Layout
 
-## Fixes made to the original console app
+```
+CoffeeShope.sln
+CoffeeShope.Mvc/        – existing management MVC app
+CoffeeShope.Pos/        – new POS MVC app
+README.md
+```
 
-- `Main` previously only ran `OrderManager`; the menu now exposes all classes (`CoffeeShope`, `ItemCollection`, `ArrayListOperations`).
-- Replaced `int.Parse` with `int.TryParse` for user-entered counts so invalid input no longer crashes the app.
-- Empty coffee names are skipped instead of being added.
-- `ItemCollection.DisplayItems` now renders null values reliably (instead of relying on a fragile `Replace(", ,", ", null")`).
-- Fixed the `RemoveRange` demo that emptied the list before printing, removed duplicated output, and converted `ArrayListOperations` from constructor side-effects to a `Run()` method.
-- Order names are trimmed before being added/removed.
+## Build
 
-## Original README content
+Open `CoffeeShope.sln` in Visual Studio 2022/2026, or build with MSBuild:
 
-Coffee Shop and Item Collection Management System — a simple console application written in C# that demonstrates the use of collections like `List<T>` and `ArrayList` to manage and display data: add/display coffee types, add/display items of various data types (integers, strings, booleans, doubles, null), and demonstrate adding, inserting and displaying data in an `ArrayList`.
+```powershell
+msbuild CoffeeShope.sln /p:Configuration=Debug
+```
 
-![ArrayList demo](https://github.com/user-attachments/assets/3d07753c-afea-4d80-ad30-ee64e9f6bc86)
+You can also build each web project directly with the .NET SDK:
+
+```powershell
+dotnet build CoffeeShope.Mvc\CoffeeShope.Mvc.csproj
+dotnet build CoffeeShope.Pos\CoffeeShope.Pos.csproj
+```

@@ -1,0 +1,115 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<h1 class="h3 mb-3">Checkout</h1>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">Order Summary</div>
+            <div class="card-body p-0">
+                <table class="table mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="ps-3">Item</th>
+                            <th scope="col" class="text-center">Qty</th>
+                            <th scope="col" class="text-end">Unit Price</th>
+                            <th scope="col" class="text-end pe-3">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Cart.Items)
+                        {
+                            <tr>
+                                <td class="ps-3">@item.Name</td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end">@Money.Format(item.UnitPrice)</td>
+                                <td class="text-end pe-3">@Money.Format(item.LineTotal)</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="3" class="text-end">Total</th>
+                            <th class="text-end pe-3 fs-5">@Money.Format(Model.Cart.Total)</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        <a class="btn btn-outline-secondary mt-3" asp-action="Index">&larr; Back to Register</a>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">Payment</div>
+            <div class="card-body">
+                <form asp-action="Checkout" method="post">
+                    <div class="mb-3">
+                        <span class="form-label d-block">Payment method</span>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" asp-for="PaymentMethod" value="Cash" id="payCash" />
+                            <label class="form-check-label" for="payCash">Cash</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" asp-for="PaymentMethod" value="Card" id="payCard" />
+                            <label class="form-check-label" for="payCard">Card</label>
+                        </div>
+                        <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3" id="cashField">
+                        <label asp-for="AmountPaid" class="form-label">Cash received</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input asp-for="AmountPaid" class="form-control" type="number" step="0.01" min="0"
+                                   placeholder="@Model.Cart.Total.ToString("0.00", CultureInfo.InvariantCulture)" />
+                        </div>
+                        <span asp-validation-for="AmountPaid" class="text-danger"></span>
+                        <div class="form-text">Total due: <strong>@Money.Format(Model.Cart.Total)</strong>. Enter the cash the customer handed over.</div>
+                        <div id="changePreview" class="form-text text-success fw-semibold"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-lg w-100">Complete Sale &mdash; @Money.Format(Model.Cart.Total)</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const total = Number('@Model.Cart.Total.ToString(CultureInfo.InvariantCulture)');
+            const cash = document.getElementById('payCash');
+            const card = document.getElementById('payCard');
+            const cashField = document.getElementById('cashField');
+            const paidInput = document.getElementById('AmountPaid');
+            const changePreview = document.getElementById('changePreview');
+
+            function update() {
+                const isCash = cash.checked;
+                cashField.style.display = isCash ? '' : 'none';
+                if (!isCash) {
+                    changePreview.textContent = '';
+                    return;
+                }
+                const paid = parseFloat((paidInput.value || '').replace(',', '.'));
+                if (!isNaN(paid) && paid >= total) {
+                    changePreview.textContent = 'Change due: ' +
+                        (paid - total).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+                } else {
+                    changePreview.textContent = '';
+                }
+            }
+
+            cash.addEventListener('change', update);
+            card.addEventListener('change', update);
+            paidInput.addEventListener('input', update);
+            update();
+        })();
+    </script>
+}

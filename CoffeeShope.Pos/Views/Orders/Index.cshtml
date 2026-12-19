@@ -1,0 +1,74 @@
+@model OrderHistoryViewModel
+@{
+    ViewData["Title"] = "Order History";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Order History</h1>
+        <div class="text-muted">Completed sales and receipts.</div>
+    </div>
+    <a class="btn btn-primary" asp-controller="Pos" asp-action="Index">New Order</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">Today's Orders</div>
+            <div class="stat-value">@Model.TodayOrderCount</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">Today's Sales</div>
+            <div class="stat-value">@Money.Format(Model.TodaySales)</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">All-time Sales</div>
+            <div class="stat-value">@Money.Format(Model.AllTimeSales)</div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Orders.Count == 0)
+{
+    <div class="alert alert-info">
+        No sales yet. <a asp-controller="Pos" asp-action="Index">Start an order</a>.
+    </div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" class="ps-3">Order</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Items</th>
+                        <th scope="col">Payment</th>
+                        <th scope="col" class="text-end">Total</th>
+                        <th scope="col" class="text-end pe-3">Receipt</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.Orders)
+                    {
+                        <tr>
+                            <td class="ps-3 fw-semibold">#@order.Id</td>
+                            <td>@order.CreatedAt.ToString("g")</td>
+                            <td>@string.Join(", ", order.Lines.Select(l => $"{l.Quantity}× {l.ProductName}"))</td>
+                            <td>@order.PaymentMethod</td>
+                            <td class="text-end fw-semibold">@Money.Format(order.Total)</td>
+                            <td class="text-end pe-3">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Receipt" asp-route-id="@order.Id">View</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
