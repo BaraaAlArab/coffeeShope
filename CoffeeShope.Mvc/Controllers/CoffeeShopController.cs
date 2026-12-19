@@ -1,16 +1,20 @@
-using CoffeeShope.Mvc.Services;
+using CoffeeShope.Data;
 using CoffeeShope.Mvc.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CoffeeShope.Mvc.Controllers;
 
+/// <summary>
+/// Manages the shared product catalog. Products added or removed here are written
+/// to the shared SQLite database and appear in the WPF POS program automatically.
+/// </summary>
 public class CoffeeShopController : Controller
 {
-    private readonly CoffeeShopService _coffees;
+    private readonly CoffeeShopeRepository _repository;
 
-    public CoffeeShopController(CoffeeShopService coffees)
+    public CoffeeShopController(CoffeeShopeRepository repository)
     {
-        _coffees = coffees;
+        _repository = repository;
     }
 
     public IActionResult Index()
@@ -27,14 +31,19 @@ public class CoffeeShopController : Controller
             ModelState.AddModelError(nameof(model.NewCoffeeName), "Coffee type name is required.");
         }
 
+        if (string.IsNullOrWhiteSpace(model.NewCategory))
+        {
+            ModelState.AddModelError(nameof(model.NewCategory), "Category is required.");
+        }
+
         if (!ModelState.IsValid)
         {
-            model.Coffees = _coffees.GetAll();
+            model.Coffees = _repository.GetProducts();
             return View("Index", model);
         }
 
-        var coffee = _coffees.Add(model.NewCoffeeName);
-        TempData["Message"] = $"Coffee type '{coffee.Name}' has been added.";
+        var product = _repository.AddProduct(model.NewCoffeeName, model.NewCategory, model.NewCoffeePrice!.Value);
+        TempData["Message"] = $"Product '{product.Name}' added to the shared catalog. It is now available in the POS.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -42,10 +51,12 @@ public class CoffeeShopController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult Remove(int id)
     {
-        var removed = _coffees.Remove(id);
-        TempData["Message"] = removed != null
-            ? $"Coffee type '{removed.Name}' has been removed."
-            : "Coffee type not found.";
+        var product = _repository.GetProduct(id);
+        var removed = product != null && _repository.RemoveProduct(id);
+
+        TempData["Message"] = removed
+            ? $"Product '{product!.Name}' removed from the shared catalog and the POS."
+            : "Product not found.";
 
         return RedirectToAction(nameof(Index));
     }
@@ -54,7 +65,8 @@ public class CoffeeShopController : Controller
     {
         return new CoffeeShopViewModel
         {
-            Coffees = _coffees.GetAll()
+            Coffees = _repository.GetProducts(),
+            NewCategory = "Hot Coffee"
         };
     }
 }

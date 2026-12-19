@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using CoffeeShope.Data;
 using CoffeeShope.Mvc.Models;
 using CoffeeShope.Mvc.Services;
 using CoffeeShope.Mvc.ViewModels;
@@ -9,23 +10,30 @@ namespace CoffeeShope.Mvc.Controllers;
 public class HomeController : Controller
 {
     private readonly OrderService _orders;
-    private readonly CoffeeShopService _coffees;
     private readonly ItemCollectionService _items;
+    private readonly CoffeeShopeRepository _repository;
 
-    public HomeController(OrderService orders, CoffeeShopService coffees, ItemCollectionService items)
+    public HomeController(OrderService orders, ItemCollectionService items, CoffeeShopeRepository repository)
     {
         _orders = orders;
-        _coffees = coffees;
         _items = items;
+        _repository = repository;
     }
 
     public IActionResult Index()
     {
+        var sales = _repository.GetSales();
+        var today = DateTime.Today;
+        var todaySales = sales.Where(s => s.CreatedAt.Date == today).ToList();
+
         var model = new HomeViewModel
         {
             OrderCount = _orders.Count,
-            CoffeeCount = _coffees.Count,
-            ItemCount = _items.Count
+            CoffeeCount = _repository.GetProducts().Count,
+            ItemCount = _items.Count,
+            SaleCount = sales.Count,
+            TodaySaleCount = todaySales.Count,
+            TodaySales = todaySales.Sum(s => s.Total)
         };
 
         return View(model);

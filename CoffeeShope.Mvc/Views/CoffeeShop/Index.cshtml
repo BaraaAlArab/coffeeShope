@@ -1,21 +1,46 @@
 @model CoffeeShopViewModel
 @{
     ViewData["Title"] = "Coffee Shop";
+    var usd = System.Globalization.CultureInfo.GetCultureInfo("en-US");
 }
 
 <h1>Coffee Shop</h1>
-<p class="text-muted">Add and display the different types of coffee the shop offers.</p>
+<p class="text-muted">
+    Manage the shared product catalog. Items added here are immediately available in the
+    <strong>Coffee Shope POS</strong> desktop program, and products removed here disappear from the POS.
+    Both apps use the same SQLite database.
+</p>
 
 <div class="card mb-4">
     <div class="card-body">
-        <form asp-controller="CoffeeShop" asp-action="Add" method="post" class="row g-2 align-items-start">
-            <div class="col-md-8">
-                <label asp-for="NewCoffeeName" class="form-label">New coffee type</label>
-                <input asp-for="NewCoffeeName" class="form-control" placeholder="e.g. Espresso" />
+        <form asp-controller="CoffeeShop" asp-action="Add" method="post" class="row g-3 align-items-start">
+            <div class="col-md-4">
+                <label asp-for="NewCoffeeName" class="form-label">Product name</label>
+                <input asp-for="NewCoffeeName" class="form-control" placeholder="e.g. Flat White" />
                 <span asp-validation-for="NewCoffeeName" class="text-danger"></span>
             </div>
-            <div class="col-md-4 align-self-end">
-                <button type="submit" class="btn btn-primary w-100">Add Coffee Type</button>
+            <div class="col-md-3">
+                <label asp-for="NewCategory" class="form-label">Category</label>
+                <input asp-for="NewCategory" class="form-control" list="coffee-categories" placeholder="e.g. Hot Coffee" />
+                <datalist id="coffee-categories">
+                    @foreach (var category in Model.Coffees.Select(c => c.Category).Distinct())
+                    {
+                        <option value="@category"></option>
+                    }
+                </datalist>
+                <span asp-validation-for="NewCategory" class="text-danger"></span>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="NewCoffeePrice" class="form-label">Price</label>
+                <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input asp-for="NewCoffeePrice" class="form-control" type="number" step="0.01" min="0.01" placeholder="0.00" />
+                </div>
+                <span asp-validation-for="NewCoffeePrice" class="text-danger"></span>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">&nbsp;</label>
+                <button type="submit" class="btn btn-primary w-100">Add to POS Catalog</button>
             </div>
         </form>
     </div>
@@ -23,16 +48,18 @@
 
 @if (Model.Coffees.Count == 0)
 {
-    <div class="alert alert-info">No coffee types added yet.</div>
+    <div class="alert alert-info">No products in the shared catalog yet.</div>
 }
 else
 {
-    <h2 class="h5">Different types of coffee</h2>
+    <h2 class="h5">Shared catalog</h2>
     <table class="table table-striped align-middle">
         <thead>
             <tr>
                 <th scope="col">#</th>
-                <th scope="col">Coffee type</th>
+                <th scope="col">Product</th>
+                <th scope="col">Category</th>
+                <th scope="col" class="text-end">Price</th>
                 <th scope="col" class="text-end">Actions</th>
             </tr>
         </thead>
@@ -42,6 +69,8 @@ else
                 <tr>
                     <td>@coffee.Id</td>
                     <td>@coffee.Name</td>
+                    <td><span class="badge bg-light text-dark border">@coffee.Category</span></td>
+                    <td class="text-end">@coffee.Price.ToString("C2", usd)</td>
                     <td class="text-end">
                         <form asp-controller="CoffeeShop" asp-action="Remove" method="post" class="d-inline">
                             <input type="hidden" name="id" value="@coffee.Id" />

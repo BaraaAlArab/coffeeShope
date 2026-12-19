@@ -1,11 +1,12 @@
+using CoffeeShope.Data;
 using CoffeeShope.Mvc.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton<CoffeeShopeRepository>();
 builder.Services.AddSingleton<OrderService>();
-builder.Services.AddSingleton<CoffeeShopService>();
 builder.Services.AddSingleton<ItemCollectionService>();
 builder.Services.AddSingleton<ArrayListDemoService>();
 

@@ -1,16 +1,18 @@
 ﻿@model HomeViewModel
 @{
     ViewData["Title"] = "Home";
+    var usd = System.Globalization.CultureInfo.GetCultureInfo("en-US");
 }
 
 <div class="p-4 p-md-5 mb-4 rounded-3 hero">
     <h1 class="display-5 fw-bold">Coffee Shope</h1>
-    <p class="lead mb-3">A simple ASP.NET Core MVC conversion of the original C# console application. Manage orders, coffee types, a mixed-type item collection, and review the ArrayList demo.</p>
-    <a class="btn btn-primary btn-lg" asp-controller="Orders" asp-action="Index">Manage Orders</a>
+    <p class="lead mb-3">MVC management website connected to the Coffee Shope POS desktop program through a shared SQLite database. Manage orders, the shared product catalog, POS sales, a mixed-type item collection, and review the ArrayList demo.</p>
+    <a class="btn btn-primary btn-lg" asp-controller="CoffeeShop" asp-action="Index">Manage Catalog</a>
+    <a class="btn btn-outline-dark btn-lg ms-2" asp-controller="Sales" asp-action="Index">View POS Sales</a>
 </div>
 
 <div class="row g-3">
-    <div class="col-md-4">
+    <div class="col-md-6 col-lg-3">
         <div class="card h-100">
             <div class="card-body d-flex flex-column">
                 <h5 class="card-title">Orders</h5>
@@ -20,17 +22,27 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-6 col-lg-3">
         <div class="card h-100">
             <div class="card-body d-flex flex-column">
                 <h5 class="card-title">Coffee Shop</h5>
                 <p class="display-6 mb-2">@Model.CoffeeCount</p>
-                <p class="card-text text-muted flex-grow-1">Add and display the different types of coffee the shop offers.</p>
+                <p class="card-text text-muted flex-grow-1">Shared product catalog. Items added here appear directly in the POS program.</p>
                 <a class="btn btn-outline-primary" asp-controller="CoffeeShop" asp-action="Index">Open Coffee Shop</a>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">POS Sales</h5>
+                <p class="display-6 mb-2">@Model.SaleCount</p>
+                <p class="card-text text-muted flex-grow-1">Sales from the desktop POS. Today: @Model.TodaySaleCount sale(s), @Model.TodaySales.ToString("C2", usd).</p>
+                <a class="btn btn-outline-primary" asp-controller="Sales" asp-action="Index">Open POS Sales</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
         <div class="card h-100">
             <div class="card-body d-flex flex-column">
                 <h5 class="card-title">Item Collection</h5>
