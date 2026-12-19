@@ -1,0 +1,43 @@
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="p-4 p-md-5 mb-4 rounded-3 hero">
+    <h1 class="display-5 fw-bold">Coffee Shope</h1>
+    <p class="lead mb-3">A simple ASP.NET Core MVC conversion of the original C# console application. Manage orders, coffee types, a mixed-type item collection, and review the ArrayList demo.</p>
+    <a class="btn btn-primary btn-lg" asp-controller="Orders" asp-action="Index">Manage Orders</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">Orders</h5>
+                <p class="display-6 mb-2">@Model.OrderCount</p>
+                <p class="card-text text-muted flex-grow-1">Add, remove and view customer orders.</p>
+                <a class="btn btn-outline-primary" asp-controller="Orders" asp-action="Index">Open Orders</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">Coffee Shop</h5>
+                <p class="display-6 mb-2">@Model.CoffeeCount</p>
+                <p class="card-text text-muted flex-grow-1">Add and display the different types of coffee the shop offers.</p>
+                <a class="btn btn-outline-primary" asp-controller="CoffeeShop" asp-action="Index">Open Coffee Shop</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">Item Collection</h5>
+                <p class="display-6 mb-2">@Model.ItemCount</p>
+                <p class="card-text text-muted flex-grow-1">Store values of mixed types (int, double, bool, string, null) in one collection.</p>
+                <a class="btn btn-outline-primary" asp-controller="ItemCollection" asp-action="Index">Open Item Collection</a>
+            </div>
+        </div>
+    </div>
+</div>

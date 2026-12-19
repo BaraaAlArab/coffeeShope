@@ -1,0 +1,59 @@
+@model CoffeeShopViewModel
+@{
+    ViewData["Title"] = "Coffee Shop";
+}
+
+<h1>Coffee Shop</h1>
+<p class="text-muted">Add and display the different types of coffee the shop offers.</p>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form asp-controller="CoffeeShop" asp-action="Add" method="post" class="row g-2 align-items-start">
+            <div class="col-md-8">
+                <label asp-for="NewCoffeeName" class="form-label">New coffee type</label>
+                <input asp-for="NewCoffeeName" class="form-control" placeholder="e.g. Espresso" />
+                <span asp-validation-for="NewCoffeeName" class="text-danger"></span>
+            </div>
+            <div class="col-md-4 align-self-end">
+                <button type="submit" class="btn btn-primary w-100">Add Coffee Type</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Coffees.Count == 0)
+{
+    <div class="alert alert-info">No coffee types added yet.</div>
+}
+else
+{
+    <h2 class="h5">Different types of coffee</h2>
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">Coffee type</th>
+                <th scope="col" class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var coffee in Model.Coffees)
+            {
+                <tr>
+                    <td>@coffee.Id</td>
+                    <td>@coffee.Name</td>
+                    <td class="text-end">
+                        <form asp-controller="CoffeeShop" asp-action="Remove" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@coffee.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

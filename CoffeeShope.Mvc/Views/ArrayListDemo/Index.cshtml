@@ -1,0 +1,23 @@
+@model ArrayListDemoViewModel
+@{
+    ViewData["Title"] = "ArrayList Demo";
+}
+
+<h1>ArrayList Demo</h1>
+<p class="text-muted">@Model.Intro</p>
+
+@foreach (var part in Model.Sections)
+{
+    <div class="card mb-4">
+        <div class="card-header fw-semibold">@part.Title</div>
+        <div class="card-body">
+            <p class="text-muted">@part.Description</p>
+            <ul class="list-unstyled mb-0 demo-lines">
+                @foreach (var line in part.Lines)
+                {
+                    <li><code>@line</code></li>
+                }
+            </ul>
+        </div>
+    </div>
+}

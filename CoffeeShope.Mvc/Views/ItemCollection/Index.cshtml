@@ -1,0 +1,73 @@
+@model ItemCollectionViewModel
+@{
+    ViewData["Title"] = "Item Collection";
+}
+
+<h1>Item Collection</h1>
+<p class="text-muted">Enter a value and it is stored with an inferred type: whole numbers become <code>int</code>, decimals become <code>double</code>, <code>true</code>/<code>false</code> become <code>bool</code>, text stays a <code>string</code>, and an empty input adds a <code>null</code> value.</p>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form asp-controller="ItemCollection" asp-action="Add" method="post" class="row g-2 align-items-start">
+            <div class="col-md-8">
+                <label asp-for="Input" class="form-label">New item</label>
+                <input asp-for="Input" class="form-control" placeholder="Try 42, 3.5, true, coffee, or leave empty for null" />
+            </div>
+            <div class="col-md-4 align-self-end">
+                <button type="submit" class="btn btn-primary w-100">Add Item</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="alert alert-info">The collection is empty.</div>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">Value</th>
+                <th scope="col">Type</th>
+                <th scope="col" class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                string badgeClass = item.Type switch
+                {
+                    "int" => "bg-primary",
+                    "double" => "bg-info text-dark",
+                    "bool" => "bg-warning text-dark",
+                    "null" => "bg-secondary",
+                    _ => "bg-success"
+                };
+
+                <tr>
+                    <td>@item.Id</td>
+                    <td>
+                        @if (item.Value == null)
+                        {
+                            <em class="text-muted">null</em>
+                        }
+                        else
+                        {
+                            @item.Value
+                        }
+                    </td>
+                    <td><span class="badge @badgeClass">@item.Type</span></td>
+                    <td class="text-end">
+                        <form asp-controller="ItemCollection" asp-action="Remove" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

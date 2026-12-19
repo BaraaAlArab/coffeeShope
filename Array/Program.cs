@@ -1,10 +1,5 @@
 ﻿using OrderSystem;
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Array
 {
@@ -12,50 +7,104 @@ namespace Array
     {
         static void Main(string[] args)
         {
-
-
             OrderManager orderManager = new OrderManager();
-            while (true)
+            bool running = true;
+
+            while (running)
+            {
+                Console.WriteLine("\n===============================");
+                Console.WriteLine("          MAIN MENU            ");
+                Console.WriteLine("===============================");
+                Console.WriteLine("1. Order Management");
+                Console.WriteLine("2. Coffee Shop");
+                Console.WriteLine("3. Item Collection");
+                Console.WriteLine("4. ArrayList Operations Demo");
+                Console.WriteLine("5. Exit");
+                Console.Write("Choose an option: ");
+
+                string choice = Console.ReadLine();
+                switch (choice)
+                {
+                    case "1":
+                        RunOrderMenu(orderManager);
+                        break;
+                    case "2":
+                        RunCoffeeShopDemo();
+                        break;
+                    case "3":
+                        RunItemCollectionDemo();
+                        break;
+                    case "4":
+                        new ArrayListOperations().Run();
+                        break;
+                    case "5":
+                        Console.WriteLine("Exit Program...");
+                        running = false;
+                        break;
+                    default:
+                        Console.WriteLine("Invalid choice. Please try again.");
+                        break;
+                }
+            }
+        }
+
+        private static void RunOrderMenu(OrderManager orderManager)
+        {
+            bool back = false;
+
+            while (!back)
             {
                 Console.WriteLine("\n===============================");
                 Console.WriteLine("          ORDER MENU           ");
                 Console.WriteLine("===============================");
-                
                 Console.WriteLine("1. Add Order");
                 Console.WriteLine("2. Remove Order");
                 Console.WriteLine("3. View Orders");
-                Console.WriteLine("4. Exit");
+                Console.WriteLine("4. Back to Main Menu");
+                Console.Write("Choose an option: ");
 
-                Console.WriteLine("choose an option");
                 string choice = Console.ReadLine();
-                switch(choice)
+                switch (choice)
                 {
                     case "1":
-                            Console.Write("Enter your order name");
-                        string newOrder = Console.ReadLine();   
-                        orderManager.AddOrder(newOrder);
+                        Console.Write("Enter your order name: ");
+                        orderManager.AddOrder(Console.ReadLine());
                         break;
 
                     case "2":
-                        Console.Write("Remove your order");
-                        string RemoveOrder = Console.ReadLine();
-                        orderManager.RemoveOrder(RemoveOrder);
+                        Console.Write("Enter the order name to remove: ");
+                        orderManager.RemoveOrder(Console.ReadLine());
                         break;
-                    
+
                     case "3":
-                        
                         orderManager.DisplayOrder();
                         break;
 
                     case "4":
-                        Console.Write("Exit Program...");
-                        return;
+                        back = true;
+                        break;
 
                     default:
                         Console.WriteLine("Invalid choice. Please try again.");
                         break;
                 }
             }
+        }
+
+        private static void RunCoffeeShopDemo()
+        {
+            Console.WriteLine("\n--- Coffee Shop ---");
+            CoffeeShope coffeeShope = new CoffeeShope();
+            coffeeShope.AddCoffees();
+            coffeeShope.DisplayCoffees();
+        }
+
+        private static void RunItemCollectionDemo()
+        {
+            Console.WriteLine("\n--- Item Collection ---");
+            ItemCollection collection = new ItemCollection();
+            collection.AddItems();
+            collection.DisplayItems();
         }
     }
 }

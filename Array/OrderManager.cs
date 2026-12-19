@@ -20,6 +20,7 @@ namespace OrderSystem
                 return;
             }
 
+            order = order.Trim();
             orders.Add(order);
             Console.WriteLine($"Order '{order}' has been added.");
         }
@@ -32,6 +33,7 @@ namespace OrderSystem
                 return;
             }
 
+            order = order.Trim();
             var match = orders.Find(x => x.Equals(order, StringComparison.OrdinalIgnoreCase));
 
             if (match != null)

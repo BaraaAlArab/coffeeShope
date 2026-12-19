@@ -1,9 +1,6 @@
 ﻿using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Array
 {
@@ -15,24 +12,34 @@ namespace Array
         {
             items = new ArrayList();
         }
-        public void AddItems ()
+
+        public void AddItems()
         {
             Console.Write("Enter the number of items you want to add: ");
-            int count = int.Parse(Console.ReadLine());
+            if (!int.TryParse(Console.ReadLine(), out int count) || count < 0)
+            {
+                Console.WriteLine("Invalid number. Returning to the main menu.");
+                return;
+            }
+
             for (int i = 0; i < count; i++)
             {
-                Console.Write($"Enter Item{i + 1}: ");
+                Console.Write($"Enter Item {i + 1}: ");
                 string input = Console.ReadLine();
-                if (int.TryParse(input, out int intvalue))
+
+                if (int.TryParse(input, out int intValue))
                 {
-                    items.Add(intvalue);
-                } else if(double.TryParse(input,out double doublevalue))
+                    items.Add(intValue);
+                }
+                else if (double.TryParse(input, out double doubleValue))
                 {
-                    items.Add(doublevalue);
-                }else if(bool.TryParse(input,out bool boolvalue))
+                    items.Add(doubleValue);
+                }
+                else if (bool.TryParse(input, out bool boolValue))
                 {
-                    items.Add(boolvalue);
-                }else if (string.IsNullOrEmpty(input))
+                    items.Add(boolValue);
+                }
+                else if (string.IsNullOrEmpty(input))
                 {
                     items.Add(null);
                 }
@@ -42,10 +49,17 @@ namespace Array
                 }
             }
         }
+
         public void DisplayItems()
         {
-            Console.WriteLine("Items in the collection:" + string.Join(",", items.ToArray()).Replace(", ,",", null"));
-            
+            if (items.Count == 0)
+            {
+                Console.WriteLine("Items in the collection: (empty)");
+                return;
+            }
+
+            string display = string.Join(", ", items.Cast<object>().Select(item => item == null ? "null" : item.ToString()));
+            Console.WriteLine("Items in the collection: " + display);
         }
     }
 }
