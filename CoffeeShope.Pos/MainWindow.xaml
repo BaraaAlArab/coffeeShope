@@ -3,7 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Coffee Shope POS"
         Height="840" Width="1320"
-        MinHeight="720" MinWidth="1120"
+        MinHeight="540" MinWidth="900"
+        WindowState="Maximized"
         Background="#FAF6F1"
         WindowStartupLocation="CenterScreen"
         FontFamily="Segoe UI">
@@ -209,8 +210,11 @@
                     <RadioButton x:Name="NavProducts" Content="Products" Style="{StaticResource NavButtonStyle}"
                                  GroupName="Nav" Checked="NavProducts_Checked"/>
                 </StackPanel>
+                <Button DockPanel.Dock="Right" Content="Exit" Style="{StaticResource SecondaryButtonStyle}"
+                        Click="Exit_Click" Height="32" Padding="18,0" VerticalAlignment="Center"
+                        ToolTip="Close the POS"/>
                 <TextBlock DockPanel.Dock="Right" Text="Shared with CoffeeShope.Mvc via SQLite"
-                           Foreground="#C9B29C" FontSize="12" VerticalAlignment="Center"/>
+                           Foreground="#C9B29C" FontSize="12" VerticalAlignment="Center" Margin="0,0,14,0"/>
             </DockPanel>
         </Border>
 

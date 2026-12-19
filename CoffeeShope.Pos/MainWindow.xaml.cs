@@ -67,6 +67,11 @@ public partial class MainWindow : Window
 
     // ---------- Navigation ----------
 
+    private void Exit_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
     private void NavRegister_Checked(object sender, RoutedEventArgs e)
     {
         if (RegisterView is null)
